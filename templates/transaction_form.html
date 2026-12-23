@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from 'icons.html' import icon %}
+{% block title %}{{ 'Edit' if item else 'Add' }} transaction{% endblock %}{% block crumb %}Transaction{% endblock %}
+{% block content %}<div class="page-heading"><div><div class="eyebrow">MONEY ACTIVITY</div><h1>{{ 'Edit' if item else 'Add' }} transaction</h1><p>Record the details of your income or expense.</p></div></div>
+<section class="card form-card"><form method="post" class="stack" id="transaction-form">
+{% set chosen = request.form.get('kind',selected) %}
+<label>Transaction type<select name="kind" id="kind"><option value="expense" {{ 'selected' if chosen == 'expense' }}>Expense</option><option value="income" {{ 'selected' if chosen == 'income' }}>Income</option></select></label>
+<label>Title or income source<input name="title" required maxlength="120" value="{{ request.form.get('title',item.title if item else '') }}" placeholder="e.g. Grocery shopping"></label>
+<div class="form-grid"><label>Amount ({{ preference.currency }})<input name="amount" type="number" required min="0.01" step="0.01" value="{{ request.form.get('amount',item.amount if item else '') }}"></label>
+<label>Date<input type="date" name="date" required value="{{ request.form.get('date',item.date if item else today) }}"></label></div>
+<label id="category-field">Category<select name="category">{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if request.form.get('category',item.category_id if item else '')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>Payment method<input name="payment" maxlength="40" value="{{ request.form.get('payment',item.payment if item else '') }}" placeholder="e.g. UPI, cash, card"></label>
+<label>Description<textarea name="description" maxlength="2000" rows="4">{{ request.form.get('description',item.description if item else '') }}</textarea></label>
+<div class="form-actions"><button class="button primary">{{ icon('check',18) }} Save transaction</button><a class="button secondary" href="{{ url_for('main.transactions') }}">Cancel</a></div>
+</form></section>{% endblock %}

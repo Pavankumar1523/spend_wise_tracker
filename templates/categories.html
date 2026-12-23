@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from 'icons.html' import icon %}
+{% block title %}Categories{% endblock %}{% block crumb %}Categories{% endblock %}
+{% block content %}<div class="page-heading"><div><div class="eyebrow">ORGANIZATION</div><h1>Categories</h1><p>Organize expenses with your own categories.</p></div></div>
+<section class="card form-card"><h2>Add category</h2><form method="post" class="inline-form"><label>Name<input name="name" required maxlength="80"></label><label>Color<input type="color" name="color" value="#27866d"></label><button class="button primary">{{ icon('plus',18) }} Add</button></form></section>
+<section class="card spaced"><div class="card-heading"><h2>Categories</h2></div><div class="category-list">{% for c in categories %}
+<div class="category-row"><form method="post" class="inline-form"><input type="hidden" name="id" value="{{ c.id }}"><input type="color" aria-label="Color for {{ c.name }}" name="color" value="{{ c.color }}"><input aria-label="Category name" name="name" required maxlength="80" value="{{ c.name }}"><button class="button secondary">Save</button></form>
+<form method="post" action="{{ url_for('main.delete_category',ident=c.id) }}" data-confirm="Delete this category?"><button class="icon-button" aria-label="Delete {{ c.name }}">{{ icon('trash',18) }}</button></form></div>
+{% else %}<p class="muted">No categories yet.</p>{% endfor %}</div></section>{% endblock %}

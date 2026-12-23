@@ -1,0 +1,16 @@
+{% from 'icons.html' import icon %}
+{% macro range_form(start,end) %}
+<form class="range-form" method="get"><label class="sr-only" for="start">Start date</label><input id="start" type="date" name="start" value="{{ start }}"><span>to</span><label class="sr-only" for="end">End date</label><input id="end" type="date" name="end" value="{{ end }}"><button class="button secondary" type="submit">Apply</button></form>
+{% endmacro %}
+{% macro add_button(kind='expense') %}<a class="button primary" href="{{ url_for('main.transaction_form', kind=kind) }}">{{ icon('plus',18) }} Add transaction</a>{% endmacro %}
+{% macro transaction_table(items) %}
+<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th>Amount</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+{% for item in items %}<tr><td><div class="transaction-title"><span class="type-icon {{ item.kind }}">{{ icon('up' if item.kind == 'income' else 'down',18) }}</span><span><strong>{{ item.title }}</strong><small>{{ item.kind|capitalize }}</small></span></div></td>
+<td>{{ item.category.name if item.category else 'Income' }}</td><td class="muted">{{ item.date.strftime('%d %b %Y') }}</td>
+<td class="amount {{ item.kind }}">{{ '+' if item.kind == 'income' else '−' }}{{ preference.currency }} {{ item.amount|money }}</td>
+<td><div class="actions"><a class="icon-button" aria-label="Edit {{ item.title }}" href="{{ url_for('main.transaction_form', ident=item.id) }}">{{ icon('edit',16) }}</a>
+<form method="post" action="{{ url_for('main.delete_transaction', ident=item.id) }}" data-confirm="Delete this transaction?">{{ '' }}<button class="icon-button" aria-label="Delete {{ item.title }}">{{ icon('trash',16) }}</button></form></div></td></tr>
+{% else %}<tr><td colspan="5"><div class="empty"><span class="empty-icon">{{ icon('list',24) }}</span><strong>No transactions yet</strong><p>Add a transaction to start tracking your finances.</p>{{ add_button() }}</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+{% macro chart_scripts() %}<script defer src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script><script defer src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endmacro %}

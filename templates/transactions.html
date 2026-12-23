@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from 'macros.html' import add_button,transaction_table with context %}{% from 'icons.html' import icon %}
+{% set heading = 'Income' if page == 'income' else 'Expenses' if page == 'expenses' else 'Transactions' %}
+{% block title %}{{ heading }}{% endblock %}{% block crumb %}{{ heading }}{% endblock %}
+{% block content %}<div class="page-heading"><div><div class="eyebrow">MONEY ACTIVITY</div><h1>{{ heading }}</h1><p>Review and manage your financial activity.</p></div>{{ add_button('income' if page == 'income' else 'expense') }}</div>
+<section class="card"><form class="filters" method="get">
+<label>Search<input name="q" value="{{ search }}" placeholder="Search titles"></label>
+{% if page == 'transactions' %}<label>Type<select name="kind"><option value="">All types</option>{% for k in ['income','expense'] %}<option value="{{ k }}" {{ 'selected' if kind == k }}>{{ k|capitalize }}</option>{% endfor %}</select></label>{% endif %}
+{% if page != 'income' %}<label>Category<select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('category') == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>From<input type="date" name="start" value="{{ request.args.get('start','') }}"></label><label>To<input type="date" name="end" value="{{ request.args.get('end','') }}"></label>
+<label>Min amount<input type="number" min="0.01" step="0.01" name="min" value="{{ request.args.get('min','') }}"></label>
+<label>Max amount<input type="number" min="0.01" step="0.01" name="max" value="{{ request.args.get('max','') }}"></label>
+<label>Sort<select name="sort">{% for val,label in [('newest','Newest'),('oldest','Oldest'),('highest','Highest amount'),('lowest','Lowest amount')] %}<option value="{{ val }}" {{ 'selected' if order == val }}>{{ label }}</option>{% endfor %}</select></label>
+<button class="button secondary">Filter</button><a class="text-link" href="{{ request.path }}">Reset</a></form>
+{{ transaction_table(results.items) }}
+<div class="pagination"><span>{{ results.total }} records</span><div>{% for n in results.iter_pages() %}{% if n %}<a class="{{ 'current' if n == results.page }}" href="{{ page_url(n) }}">{{ n }}</a>{% else %} … {% endif %}{% endfor %}</div></div></section>{% endblock %}
